@@ -4,41 +4,25 @@ using MVC02.Contexts;
 using MVC02.Entities;
 using MVC02.Repositories;
 using MVC02.RepositoriesContracts;
+using MVC02.Services.Contracts;
 using MVC02.ViewModels.PlansViewModels;
 
 namespace MVC02.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository _planRepository;
-        private readonly IMembershipRepository _membershipRepository;
+        private readonly IPlanService _planService;
 
-        //private PlanRepository planRepository = new PlanRepository();
-        //GymDbContext DbContext = new GymDbContext();
-        //private IPlanRepository planRepository = new PlanRepository();
-
-        public PlanController(IPlanRepository planRepository, IMembershipRepository membershipRepository)
+        public PlanController(IPlanService planService)
         {
-            _planRepository = planRepository;
-            _membershipRepository = membershipRepository;
+            _planService = planService;
         }
 
 
 
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            //IPlanRepository planRepository = planRepository;
-            var plans = await _planRepository.GetAllAsync(ct);
-            var planViewModel = plans.Select(p => new PlanViewModel
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                DurationDays = p.DurationDays,
-                Price = p.Price,
-                IsActive = p.IsActive
-
-            });
+            var planViewModel = await _planService.GetAllPlansAsync(ct);
 
             return View(planViewModel);
         }
@@ -56,27 +40,12 @@ namespace MVC02.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan is null || !plan.IsActive)
+            var planToUpdate = await _planService.GetPlanToUpdateAsync(id, ct);
+            if(planToUpdate is null)
             {
-                TempData["ErrorMessage"] = "Plan cannot be updated because either doesnt exist or not active";
-                return RedirectToAction(nameof(Index));
-
-            }
-            var hasActiveMemberships = await _membershipRepository.AnyAsync(m=>m.PlanId==id && m.EndDate > DateTime.Now, ct);
-            if(hasActiveMemberships)
-            {
-                TempData["ErrorMessage"] = "Plan cannot be updated because it has active memeberships";
+                TempData["ErrorMessage"] = "This plan cannot be updated";
                 return RedirectToAction(nameof(Index));
             }
-            var planToUpdate = new UpdatePlanViewModel
-            {
-                PlanName = plan.Name,
-                Description = plan.Description,
-                DurationDays = plan.DurationDays,
-                Price = plan.Price
-            };
-
             return View(planToUpdate);
 
 
@@ -86,31 +55,13 @@ namespace MVC02.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit([FromRoute]int id, UpdatePlanViewModel Updatedplan, CancellationToken ct)
         {
-            if(!ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
                 return (View(Updatedplan));
             }
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan is null || !plan.IsActive)
-            {
-                TempData["ErrorMessage"] = "Plan cannot be updated because either doesnt exist or not active";
-                return RedirectToAction(nameof(Index));
+            var result = await _planService.UpdatePlanAsync(id, Updatedplan, ct);
 
-            }
-            var hasActiveMemberships = await _membershipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-            if (hasActiveMemberships)
-            {
-                TempData["ErrorMessage"] = "Plan cannot be updated because it has active memeberships";
-                return RedirectToAction(nameof(Index));
-            }
-
-            plan.Price = Updatedplan.Price;
-            plan.DurationDays = Updatedplan.DurationDays;
-            plan.Description = Updatedplan.Description;
-
-            plan.UpdatedAt = DateTime.Now;
-            var result = await _planRepository.UpdateAsync(ct)>0;
-            if(result)
+            if (result)
             {
                 TempData["SuccessMessage"] = "Plan updated successfully";
                 return RedirectToAction(nameof(Index));

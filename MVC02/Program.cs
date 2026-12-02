@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using MVC02.Contexts;
 using MVC02.Repositories;
 using MVC02.RepositoriesContracts;
+using MVC02.Services;
+using MVC02.Services.Contracts;
 
 namespace MVC02
 {
@@ -16,6 +18,7 @@ namespace MVC02
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
 
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
