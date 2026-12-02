@@ -1,10 +1,10 @@
 ﻿@using MVC02.Entities
-@model IEnumerable<Plan>
+@model IEnumerable<PlanViewModel>
 @{
     ViewData["Title"] = "Plan Page";
 }
 
-@if(TempData["ErrorMessage"] is not null )
+@if (TempData["ErrorMessage"] is not null || TempData["SuccessMessage"] is not null)
 {
      <div class="toasts" role="status" aria-live="polite">
 
