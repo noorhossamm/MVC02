@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MVC02.Contexts;
+using MVC02.Profiles;
 using MVC02.Repositories;
 using MVC02.RepositoriesContracts;
 using MVC02.Services;
@@ -20,6 +21,9 @@ namespace MVC02
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IPlanService, PlanService>();
 
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
