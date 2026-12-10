@@ -31,6 +31,11 @@ namespace MVC02
 
             var app = builder.Build();
 
+            //using var scope = app.Services.CreateScope();
+            //var dbContext = scope.ServiceProvider.GetRequiredService<GymObContext>();
+
+            //var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
