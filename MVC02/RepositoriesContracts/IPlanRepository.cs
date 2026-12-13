@@ -1,10 +1,11 @@
 ﻿using MVC02.Entities;
+using System.Linq.Expressions;
 
 namespace MVC02.RepositoriesContracts
 {
     public interface IPlanRepository
     {
-        public Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct = default);
+        public Task<IEnumerable<Plan>> GetAllAsync(Expression<Func<Plan, bool>>? predicate = default,CancellationToken ct = default);
 
         public  Task<Plan?> GetByIdAsync(int id, CancellationToken ct=default);
 

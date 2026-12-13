@@ -24,7 +24,7 @@ namespace MVC02.Services
 
         public  async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
-            var members = await _memberRepository.GetAllMembersAsync(ct);
+            var members = await _memberRepository.GetAllAsync(ct);
 
             return _mapper.Map<IEnumerable<MemberViewModel>>(members);
 
@@ -80,7 +80,7 @@ namespace MVC02.Services
 
             var member =_mapper.Map<CreateMemberViewModel,Member>(model);
 
-            var result =await _memberRepository.AddMemberAsync(member, ct);
+            var result =await _memberRepository.AddAsync(member, ct);
             return result > 0;
 
         }
@@ -108,7 +108,7 @@ namespace MVC02.Services
             _mapper.Map(model, member);
             member.UpdatedAt = DateTime.UtcNow;
 
-           return await _memberRepository.UpdateMemberAsync(ct)>0;
+           return await _memberRepository.UpdateAsync(ct)>0;
 
         }
 

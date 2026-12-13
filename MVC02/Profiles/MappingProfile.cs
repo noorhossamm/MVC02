@@ -2,6 +2,7 @@
 using AutoMapper.Execution;
 using Microsoft.Extensions.Options;
 using MVC02.Entities;
+using MVC02.ViewModels.MembershipViewModels;
 using MVC02.ViewModels.MemberViewModels;
 using System.Security.Policy;
 using Member = MVC02.Entities.Member;
@@ -12,10 +13,11 @@ namespace MVC02.Profiles
     {
         public MappingProfile()
         {
-            MapMethod();
+            MapMember();
+            MapMembership();
         }
 
-        private void MapMethod()
+        private void MapMember()
         {
             CreateMap<Member, MemberViewModel>();
 
@@ -48,6 +50,13 @@ namespace MVC02.Profiles
             }
             );
 
+        }
+
+        private void MapMembership()
+        {
+            CreateMap<Membership, MembershipViewModel>();
+            CreateMap<Member,MemberSelectListViewModel>();
+            CreateMap<Plan,PlanSelectListViewModel>();
         }
     }
 }

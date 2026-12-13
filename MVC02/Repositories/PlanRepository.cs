@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MVC02.Contexts;
 using MVC02.Entities;
 using MVC02.RepositoriesContracts;
+using System.Linq.Expressions;
 
 namespace MVC02.Repositories
 {
@@ -17,9 +18,15 @@ namespace MVC02.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct= default)
+        public async Task<IEnumerable<Plan>> GetAllAsync(Expression<Func<Plan,bool>> ?predicate=default,CancellationToken ct= default)
         {
-            var plans = await _dbContext.Plans.AsNoTracking().ToListAsync(ct);
+            IQueryable<Plan> query =  _dbContext.Plans.AsNoTracking();
+            if(predicate is not null)
+            {
+                query= query.Where(predicate);
+
+            }
+            var plans = await query.ToListAsync(ct);
             return plans;
         }
 
