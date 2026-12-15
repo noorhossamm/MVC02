@@ -13,12 +13,14 @@ namespace MVC02.Services
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
         private readonly IMembershipRepository _membershipRepository;
-
-        public MemberService(IMemberRepository memberRepository, IMapper mapper,IMembershipRepository membershipRepository)
+        private readonly IAttachmentService _attachmentService;
+        private const string PhotosFolder = "MembersPhoto";
+        public MemberService(IMemberRepository memberRepository, IMapper mapper,IMembershipRepository membershipRepository , IAttachmentService attachmentService)
         {
             _memberRepository = memberRepository;
             _mapper = mapper;
             _membershipRepository = membershipRepository;
+            _attachmentService = attachmentService;
         }
 
 
@@ -78,7 +80,15 @@ namespace MVC02.Services
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone, ct))
                 return false;
 
+            await using var photoInputStream = model.PhotoFile.OpenReadStream();
+
+            var photo = await _attachmentService.UploadAsync(photoInputStream, model.PhotoFile.FileName, PhotosFolder, ct);
+
+            if (string.IsNullOrEmpty(photo))
+                return false;
+
             var member =_mapper.Map<CreateMemberViewModel,Member>(model);
+            member.Photo = photo;
 
             var result =await _memberRepository.AddAsync(member, ct);
             return result > 0;
